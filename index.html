@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Operacional — UOL EdTech × Cloud Humans</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --uol:#FF6B00; --uol-dark:#CC5500; --uol-light:#FFF3EB; --uol-border:#FFD9BB;
+  --green:#10B981; --green-light:#ECFDF5; --green-dark:#065F46;
+  --blue:#3B82F6; --blue-light:#EFF6FF;
+  --red:#EF4444; --red-light:#FEF2F2;
+  --yellow:#F59E0B; --yellow-light:#FFFBEB;
+  --gray:#6B7280; --gray-light:#F9F9F9; --gray-border:#E5E7EB;
+  --white:#FFF; --text:#111827;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--gray-light);color:var(--text);min-height:100vh;}
+
+.site-header{background:var(--uol);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:62px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(255,107,0,.3);}
+.logos{display:flex;align-items:center;gap:1.25rem;}
+.logo-text{font-size:1.3rem;font-weight:800;color:white;letter-spacing:-.02em;}
+.logo-sep{width:1px;height:24px;background:rgba(255,255,255,.25);}
+.ch-label{font-size:.72rem;color:rgba(255,255,255,.7);font-weight:600;letter-spacing:.04em;}
+.header-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:white;font-size:.75rem;font-weight:600;padding:.3rem .85rem;border-radius:20px;}
+
+.nav-tabs{background:var(--white);border-bottom:1px solid var(--gray-border);display:flex;padding:0 2rem;overflow-x:auto;}
+.nav-tab{padding:.875rem 1.25rem;font-size:.85rem;font-weight:500;color:var(--gray);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none;font-family:'DM Sans',sans-serif;}
+.nav-tab:hover{color:var(--uol);}
+.nav-tab.active{color:var(--uol);border-bottom-color:var(--uol);font-weight:600;}
+
+.main{max-width:1100px;margin:0 auto;padding:2.5rem 2rem;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.section-header{margin-bottom:2rem;}
+.section-title{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;}
+.section-subtitle{font-size:.875rem;color:var(--gray);margin-top:.35rem;}
+.section-rule{width:32px;height:3px;background:var(--uol);border-radius:2px;margin-top:.6rem;}
+
+/* HERO */
+.hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;}
+.hero-card{background:var(--white);border:1px solid var(--gray-border);border-radius:14px;padding:1.4rem;position:relative;overflow:hidden;}
+.hero-card.featured{background:linear-gradient(135deg,var(--uol-dark) 0%,var(--uol) 100%);border-color:transparent;}
+.hero-card .label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--gray);margin-bottom:.5rem;}
+.hero-card.featured .label{color:rgba(255,255,255,.75);}
+.hero-card .value{font-size:1.9rem;font-weight:700;letter-spacing:-.03em;line-height:1;}
+.hero-card.featured .value{color:white;font-size:2.2rem;}
+.hero-card .sub{font-size:.75rem;color:var(--gray);margin-top:.4rem;}
+.hero-card.featured .sub{color:rgba(255,255,255,.75);}
+.accent-bar{position:absolute;bottom:0;left:0;height:3px;width:100%;background:var(--uol);border-radius:0 0 14px 14px;}
+.hero-card.featured .accent-bar{background:rgba(255,255,255,.3);}
+
+.sc-sel-row{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem;}
+.sc-sel-btn{padding:.35rem .9rem;border-radius:20px;font-size:.8rem;font-weight:600;cursor:pointer;border:1.5px solid var(--gray-border);background:white;color:var(--gray);transition:all .15s;font-family:'DM Sans',sans-serif;}
+.sc-sel-btn:hover{border-color:var(--uol);color:var(--uol);}
+.sc-sel-btn.active{background:var(--uol);border-color:var(--uol);color:white;}
+
+/* INFO BOX */
+.info-box{background:var(--green-light);border-left:3px solid var(--green);border-radius:0 10px 10px 0;padding:1rem 1.25rem;margin-top:1.5rem;font-size:.875rem;}
+.info-box strong{color:var(--green-dark);}
+.warn-box{background:var(--yellow-light);border-left:3px solid var(--yellow);border-radius:0 10px 10px 0;padding:1rem 1.25rem;margin-bottom:1.5rem;font-size:.85rem;color:#92400E;}
+.uol-info-box{background:var(--uol-light);border-left:3px solid var(--uol);border-radius:0 10px 10px 0;padding:1rem 1.25rem;margin-bottom:2rem;font-size:.85rem;color:var(--uol-dark);display:flex;align-items:center;gap:1rem;}
+
+/* CARDS 2x2 */
+.card-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+.card-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+.stat-card{background:var(--white);border:1px solid var(--gray-border);border-radius:12px;padding:1.25rem;}
+.stat-card-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray);margin-bottom:1rem;display:flex;align-items:center;gap:.4rem;}
+.stat-card-title::before{content:'';display:block;width:3px;height:12px;background:var(--uol);border-radius:2px;}
+
+/* BARRAS */
+.bar-section{background:var(--white);border:1px solid var(--gray-border);border-radius:14px;padding:1.75rem;margin-bottom:1.5rem;}
+.bar-section-title{font-size:1rem;font-weight:700;margin-bottom:.25rem;}
+.bar-section-sub{font-size:.8rem;color:var(--gray);margin-bottom:1.5rem;}
+.bar-row{display:flex;align-items:center;gap:1rem;margin-bottom:.75rem;}
+.bar-label{font-size:.8rem;font-weight:500;width:230px;flex-shrink:0;}
+.bar-track{flex:1;height:26px;background:var(--gray-light);border-radius:6px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:.65rem;transition:width .4s;}
+.bar-fill span{font-size:.7rem;font-weight:600;color:white;white-space:nowrap;}
+.bar-pct{font-size:.82rem;font-weight:700;width:42px;text-align:right;}
+.bar-num{font-size:.72rem;color:var(--gray);width:60px;text-align:right;}
+
+/* DONUT / MINI STATS */
+.mini-stat{display:flex;align-items:center;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--gray-border);}
+.mini-stat:last-child{border-bottom:none;}
+.mini-stat-label{font-size:.82rem;color:var(--text);}
+.mini-stat-val{font-size:.9rem;font-weight:700;font-family:'DM Mono',monospace;}
+.mini-stat-bar{flex:1;height:6px;background:var(--gray-light);border-radius:3px;margin:0 .75rem;overflow:hidden;}
+.mini-stat-fill{height:100%;border-radius:3px;}
+
+/* SLA */
+.sla-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+.sla-card{background:var(--white);border:1px solid var(--gray-border);border-radius:12px;padding:1.25rem;text-align:center;}
+.sla-big{font-size:2.5rem;font-weight:800;font-family:'DM Mono',monospace;letter-spacing:-.03em;line-height:1;}
+.sla-label{font-size:.78rem;color:var(--gray);margin-top:.35rem;}
+.sla-sub{font-size:.72rem;margin-top:.5rem;font-weight:600;}
+
+/* AGENTES */
+.agent-row{display:flex;align-items:center;gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--gray-border);}
+.agent-row:last-child{border-bottom:none;}
+.agent-avatar{width:28px;height:28px;border-radius:50%;background:var(--uol-light);color:var(--uol-dark);font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.agent-name{font-size:.82rem;font-weight:500;flex:1;}
+.agent-tickets{font-size:.8rem;font-weight:700;font-family:'DM Mono',monospace;color:var(--uol);}
+.agent-bar{width:80px;height:6px;background:var(--gray-light);border-radius:3px;overflow:hidden;}
+.agent-bar-fill{height:100%;background:var(--uol);border-radius:3px;}
+
+/* IMPACTO OPERACIONAL */
+.ctrl-btn{width:36px;height:36px;border-radius:50%;border:2px solid var(--uol);background:white;color:var(--uol);font-size:1.2rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:'DM Sans',sans-serif;}
+.ctrl-btn:hover{background:var(--uol);color:white;}
+.ctrl-val-op{font-size:1.4rem;font-weight:700;color:var(--uol);min-width:4.5rem;text-align:center;font-family:'DM Mono',monospace;}
+.op-sep{width:1px;background:var(--uol);align-self:stretch;opacity:.2;}
+.impact-card{background:var(--white);border:1px solid var(--gray-border);border-radius:14px;padding:1.5rem;}
+.impact-card.highlight{border-color:var(--uol);}
+.impact-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--gray);margin-bottom:.75rem;}
+.impact-compare{display:flex;align-items:center;gap:1rem;margin-bottom:.75rem;}
+.impact-before,.impact-after{text-align:center;flex:1;}
+.impact-arrow{font-size:1.2rem;color:var(--uol);}
+.impact-val{font-size:1.6rem;font-weight:800;font-family:'DM Mono',monospace;letter-spacing:-.03em;line-height:1;}
+.impact-val.before{color:var(--gray);}
+.impact-val.after{color:var(--green);}
+.impact-sub{font-size:.72rem;color:var(--gray);margin-top:.3rem;}
+.impact-delta{font-size:.78rem;font-weight:700;background:var(--green-light);color:var(--green-dark);padding:.25rem .65rem;border-radius:20px;display:inline-block;}
+.scale-card{background:var(--gray-light);border-radius:12px;padding:1.25rem;text-align:center;}
+.scale-card.featured{background:var(--uol-light);border:1.5px solid var(--uol);}
+.scale-val{font-family:'DM Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--uol);}
+.scale-label{font-size:.78rem;color:var(--gray);margin-top:.3rem;line-height:1.4;}
+.time-card{background:var(--white);border:1px solid var(--gray-border);border-radius:12px;padding:1.25rem;}
+
+.demo-cta{background:linear-gradient(135deg,var(--uol-dark) 0%,var(--uol) 100%);border-radius:16px;padding:2.5rem;text-align:center;color:white;margin-top:2rem;}
+.demo-cta h3{font-size:1.4rem;font-weight:700;margin-bottom:.5rem;}
+.demo-cta p{opacity:.85;font-size:.9rem;margin-bottom:1.5rem;}
+.demo-btn{background:white;color:var(--uol-dark);font-weight:700;font-size:.9rem;padding:.875rem 2rem;border-radius:50px;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;}
+.demo-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,.15);}
+
+/* PRODUTO CARDS */
+.produto-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+.produto-card{background:var(--white);border:1px solid var(--gray-border);border-radius:12px;padding:1.1rem;}
+.produto-name{font-size:.85rem;font-weight:700;margin-bottom:.5rem;}
+.produto-total{font-size:.72rem;color:var(--gray);margin-bottom:.75rem;}
+.produto-bar-label{font-size:.68rem;color:var(--gray);margin-bottom:.2rem;}
+.produto-bar-track{height:6px;background:var(--gray-light);border-radius:3px;overflow:hidden;margin-bottom:.4rem;}
+.produto-bar-fill-q{height:100%;background:var(--green);border-radius:3px;}
+.produto-bar-fill-t{height:100%;background:var(--uol);border-radius:3px;}
+.produto-auto{font-size:.72rem;font-weight:700;color:var(--green-dark);background:var(--green-light);padding:.15rem .45rem;border-radius:4px;display:inline-block;margin-top:.3rem;}
+
+@media(max-width:768px){
+  .hero-grid{grid-template-columns:1fr 1fr;}
+  .card-grid-2,.card-grid-3,.sla-grid,.produto-grid{grid-template-columns:1fr;}
+  .bar-label{width:130px;font-size:.72rem;}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logos">
+    <div class="logo-text">UOL EdTech</div>
+    <div class="logo-sep"></div>
+    <span class="ch-label">cloud humans</span>
+  </div>
+  <div class="header-badge">Diagnóstico Operacional · Jan–Fev 2026</div>
+</header>
+
+<nav class="nav-tabs">
+  <button class="nav-tab active" onclick="showTab('visao-geral',this)">Visão Geral</button>
+  <button class="nav-tab" onclick="showTab('composicao',this)">Composição da Base</button>
+  <button class="nav-tab" onclick="showTab('sla-csat',this)">SLA & CSAT</button>
+  <button class="nav-tab" onclick="showTab('impacto',this)">Impacto Operacional</button>
+  <button class="nav-tab" onclick="showTab('metodologia',this)">Metodologia</button>
+</nav>
+
+<main class="main">
+
+<!-- ── TAB 1: VISÃO GERAL ──────────────────────────────────────────────── -->
+<div id="visao-geral" class="tab-content active">
+  <div class="section-header">
+    <div class="section-title">Diagnóstico Operacional — UOL EdTech</div>
+    <div class="section-subtitle">10.926 tickets analisados · Janeiro e Fevereiro de 2026 · base HubSpot exportada</div>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="warn-box">
+    ⚠️ <strong>Contexto desta análise:</strong> Por limitações na extração da base original, este diagnóstico foi construído a partir dos metadados operacionais dos tickets (categoria, nível, produto, persona, SLA, CSAT). Não há transcrições de conversa disponíveis, portanto o teto de automação é estimado com base em proxies operacionais — não em análise de conteúdo das mensagens.
+  </div>
+
+  <div class="sc-sel-row">
+    <span style="font-size:.8rem;font-weight:600;color:var(--gray)">Cenário:</span>
+    <button class="sc-sel-btn" id="sel-Conservador" onclick="setHero('Conservador')">Conservador</button>
+    <button class="sc-sel-btn active" id="sel-Realista" onclick="setHero('Realista')">Realista</button>
+    <button class="sc-sel-btn" id="sel-Otimista" onclick="setHero('Otimista')">Otimista</button>
+  </div>
+
+  <div class="hero-grid">
+    <div class="hero-card featured">
+      <div class="label">Teto de Automação</div>
+      <div class="value" id="hero-teto">64%</div>
+      <div class="sub" id="hero-teto-sub">Cenário Realista</div>
+      <div class="accent-bar"></div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Tickets Analisados</div>
+      <div class="value">10.926</div>
+      <div class="sub">Jan + Fev 2026 · base HubSpot</div>
+      <div class="accent-bar"></div>
+    </div>
+    <div class="hero-card">
+      <div class="label">SLA 1ª Resposta</div>
+      <div class="value" style="color:var(--green)">85%</div>
+      <div class="sub">no prazo · 15% com atraso</div>
+      <div class="accent-bar" style="background:var(--green)"></div>
+    </div>
+    <div class="hero-card">
+      <div class="label">CSAT (nota máx.)</div>
+      <div class="value" style="color:var(--uol)">92%</div>
+      <div class="sub">1.954 avaliações coletadas</div>
+      <div class="accent-bar" style="background:var(--uol)"></div>
+    </div>
+  </div>
+
+  <div class="uol-info-box">
+    <span style="font-size:1.2rem">📊</span>
+    <div>
+      <strong>Como lemos o potencial de automação:</strong> Usamos três proxies operacionais —
+      <strong>Categoria</strong> (Question e Conseguiu Resolver indicam baixa complexidade),
+      <strong>Nível N1</strong> (não requer escalada) e
+      <strong>Produto</strong> (Acesso concentra tickets altamente repetitivos).
+      Sem transcrições, este é o melhor sinal disponível para estimar automação.
+    </div>
+  </div>
+
+  <div class="card-grid-2">
+    <div class="stat-card">
+      <div class="stat-card-title">Distribuição por Categoria</div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">Task (solicitações operacionais)</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:44.6%;background:var(--uol)"></div></div>
+        <span class="mini-stat-val" style="color:var(--uol)">44,6%</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">Question (perguntas/dúvidas)</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:24.5%;background:var(--green)"></div></div>
+        <span class="mini-stat-val" style="color:var(--green)">24,5%</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">Unresponsive (sem resposta)</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:10.6%;background:var(--gray)"></div></div>
+        <span class="mini-stat-val" style="color:var(--gray)">10,6%</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">Conseguiu resolver (auto-serviço)</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:3.7%;background:var(--blue)"></div></div>
+        <span class="mini-stat-val" style="color:var(--blue)">3,7%</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">Outros (Bug, Outage, Scope...)</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:2.8%;background:var(--gray)"></div></div>
+        <span class="mini-stat-val" style="color:var(--gray)">2,8%</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-title">Nível de Complexidade</div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">N1 — Suporte de 1º nível</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:73.9%;background:var(--green)"></div></div>
+        <span class="mini-stat-val" style="color:var(--green)">73,9%</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">N2 — Requer escalada</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:7.6%;background:var(--yellow)"></div></div>
+        <span class="mini-stat-val" style="color:var(--yellow)">7,6%</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">N3 — Suporte especializado</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:1.1%;background:var(--red)"></div></div>
+        <span class="mini-stat-val" style="color:var(--red)">1,1%</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">N/A</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:2.7%;background:var(--gray)"></div></div>
+        <span class="mini-stat-val" style="color:var(--gray)">2,7%</span>
+      </div>
+      <div style="margin-top:.75rem;padding:.6rem .75rem;background:var(--green-light);border-radius:8px;font-size:.78rem;color:var(--green-dark);">
+        <strong>73,9% dos tickets são N1</strong> — o sinal mais forte de que a maior parte dos atendimentos é padronizável e automatizável.
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>✓ Leitura geral:</strong> A operação processa ~5.500 tickets/mês com 73,9% em N1 e 92% de satisfação máxima.
+    O maior produto (Acesso, 41%) concentra tickets ultra-repetitivos de reset de senha e dúvidas de login —
+    o alvo de maior impacto imediato para automação.
+    O teto varia de <strong>56% (Conservador)</strong> a <strong>74% (Otimista)</strong>.
+  </div>
+</div>
+
+<!-- ── TAB 2: COMPOSIÇÃO ───────────────────────────────────────────────── -->
+<div id="composicao" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">Composição da Base de Suporte</div>
+    <div class="section-subtitle">Distribuição por produto, persona, tier e canal · 10.926 tickets</div>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="bar-section">
+    <div class="bar-section-title">Volume por Produto</div>
+    <div class="bar-section-sub">% sobre 10.926 tickets totais · ordenado por volume</div>
+    <div class="bar-row">
+      <div class="bar-label">Acesso</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--uol)"><span>4.478</span></div></div>
+      <div class="bar-pct">41,0%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Avaliação de Desempenho</div>
+      <div class="bar-track"><div class="bar-fill" style="width:55.6%;background:var(--uol)"><span>2.490</span></div></div>
+      <div class="bar-pct">22,8%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">OKRs/Metas</div>
+      <div class="bar-track"><div class="bar-fill" style="width:11.5%;background:var(--blue)"><span>515</span></div></div>
+      <div class="bar-pct">4,7%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Pesquisa de Clima</div>
+      <div class="bar-track"><div class="bar-fill" style="width:6.5%;background:var(--blue)"><span>289</span></div></div>
+      <div class="bar-pct">2,6%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Learning.Rocks</div>
+      <div class="bar-track"><div class="bar-fill" style="width:5.8%;background:var(--green)"><span>259</span></div></div>
+      <div class="bar-pct">2,4%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Organização/Diretório</div>
+      <div class="bar-track"><div class="bar-fill" style="width:5.6%;background:var(--blue)"><span>250</span></div></div>
+      <div class="bar-pct">2,3%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">PDI</div>
+      <div class="bar-track"><div class="bar-fill" style="width:3.9%;background:var(--blue)"><span>176</span></div></div>
+      <div class="bar-pct">1,6%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Box</div>
+      <div class="bar-track"><div class="bar-fill" style="width:3.0%;background:var(--gray)"><span>134</span></div></div>
+      <div class="bar-pct">1,2%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Feedback</div>
+      <div class="bar-track"><div class="bar-fill" style="width:2.7%;background:var(--gray)"><span>122</span></div></div>
+      <div class="bar-pct">1,1%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">1:1</div>
+      <div class="bar-track"><div class="bar-fill" style="width:2.5%;background:var(--gray)"><span>110</span></div></div>
+      <div class="bar-pct">1,0%</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:1rem;font-size:.9rem;font-weight:700;color:var(--text)">Perfil de automação por produto</div>
+  <div class="produto-grid">
+    <div class="produto-card">
+      <div class="produto-name">Acesso</div>
+      <div class="produto-total">4.478 tickets · 41% do total</div>
+      <div class="produto-bar-label">Tasks (reset, acesso): 81%</div>
+      <div class="produto-bar-track"><div class="produto-bar-fill-t" style="width:81%"></div></div>
+      <div class="produto-bar-label">Questions: 3%</div>
+      <div class="produto-bar-track"><div class="produto-bar-fill-q" style="width:3%"></div></div>
+      <div class="produto-auto">🎯 Alvo prioritário — tarefas ultra-repetitivas</div>
+    </div>
+    <div class="produto-card">
+      <div class="produto-name">Avaliação de Desempenho</div>
+      <div class="produto-total">2.490 tickets · 23% do total</div>
+      <div class="produto-bar-label">Questions: 50%</div>
+      <div class="produto-bar-track"><div class="produto-bar-fill-q" style="width:50%"></div></div>
+      <div class="produto-bar-label">Tasks: 32%</div>
+      <div class="produto-bar-track"><div class="produto-bar-fill-t" style="width:32%"></div></div>
+      <div class="produto-auto">✓ 46% automável (Q+CR, N1)</div>
+    </div>
+    <div class="produto-card">
+      <div class="produto-name">Learning.Rocks</div>
+      <div class="produto-total">259 tickets · 2,4% do total</div>
+      <div class="produto-bar-label">Questions: 83%</div>
+      <div class="produto-bar-track"><div class="produto-bar-fill-q" style="width:83%"></div></div>
+      <div class="produto-bar-label">Tasks: 2%</div>
+      <div class="produto-bar-track"><div class="produto-bar-fill-t" style="width:2%"></div></div>
+      <div class="produto-auto">🏆 77% automável — maior taxa</div>
+    </div>
+    <div class="produto-card">
+      <div class="produto-name">OKRs/Metas</div>
+      <div class="produto-total">515 tickets · 4,7% do total</div>
+      <div class="produto-bar-label">Questions: 53%</div>
+      <div class="produto-bar-track"><div class="produto-bar-fill-q" style="width:53%"></div></div>
+      <div class="produto-bar-label">Tasks: 28%</div>
+      <div class="produto-bar-track"><div class="produto-bar-fill-t" style="width:28%"></div></div>
+      <div class="produto-auto">✓ 48% automável (Q+CR, N1)</div>
+    </div>
+    <div class="produto-card">
+      <div class="produto-name">1:1</div>
+      <div class="produto-total">110 tickets · 1% do total</div>
+      <div class="produto-bar-label">Questions: 69%</div>
+      <div class="produto-bar-track"><div class="produto-bar-fill-q" style="width:69%"></div></div>
+      <div class="produto-bar-label">Tasks: 5%</div>
+      <div class="produto-bar-track"><div class="produto-bar-fill-t" style="width:5%"></div></div>
+      <div class="produto-auto">✓ 70% automável (Q+CR, N1)</div>
+    </div>
+    <div class="produto-card">
+      <div class="produto-name">PDI</div>
+      <div class="produto-total">176 tickets · 1,6% do total</div>
+      <div class="produto-bar-label">Questions: 57%</div>
+      <div class="produto-bar-track"><div class="produto-bar-fill-q" style="width:57%"></div></div>
+      <div class="produto-bar-label">Tasks: 14%</div>
+      <div class="produto-bar-track"><div class="produto-bar-fill-t" style="width:14%"></div></div>
+      <div class="produto-auto">✓ 55% automável (Q+CR, N1)</div>
+    </div>
+  </div>
+
+  <div class="card-grid-2">
+    <div class="stat-card">
+      <div class="stat-card-title">Distribuição por Persona</div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">Colaborador</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:41.1%;background:var(--uol)"></div></div>
+        <span class="mini-stat-val">41,1%</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">Admin Full</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:32.9%;background:var(--blue)"></div></div>
+        <span class="mini-stat-val">32,9%</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">Líder</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:5.2%;background:var(--yellow)"></div></div>
+        <span class="mini-stat-val">5,2%</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">Admin de módulo</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:0.7%;background:var(--gray)"></div></div>
+        <span class="mini-stat-val">0,7%</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-title">Distribuição por Tier de Cliente</div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">Mid Touch</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:26.8%;background:var(--uol)"></div></div>
+        <span class="mini-stat-val">26,8%</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">High Touch</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:20.4%;background:var(--blue)"></div></div>
+        <span class="mini-stat-val">20,4%</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">Low Touch</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:18.7%;background:var(--green)"></div></div>
+        <span class="mini-stat-val">18,7%</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-label">Key Account</span>
+        <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:14.9%;background:var(--yellow)"></div></div>
+        <span class="mini-stat-val">14,9%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bar-section">
+    <div class="bar-section-title">Volume por Pipeline</div>
+    <div class="bar-section-sub">Canais de entrada dos tickets</div>
+    <div class="bar-row">
+      <div class="bar-label">Leads</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--uol)"><span>4.210</span></div></div>
+      <div class="bar-pct">38,5%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Chat QR</div>
+      <div class="bar-track"><div class="bar-fill" style="width:85.6%;background:var(--uol)"><span>3.603</span></div></div>
+      <div class="bar-pct">33,0%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">2° Nível Chat</div>
+      <div class="bar-track"><div class="bar-fill" style="width:15%;background:var(--blue)"><span>632</span></div></div>
+      <div class="bar-pct">5,8%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Lojas Renner</div>
+      <div class="bar-track"><div class="bar-fill" style="width:12.2%;background:var(--gray)"><span>515</span></div></div>
+      <div class="bar-pct">4,7%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Sucesso [Low Touch]</div>
+      <div class="bar-track"><div class="bar-fill" style="width:9.9%;background:var(--gray)"><span>415</span></div></div>
+      <div class="bar-pct">3,8%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">OPS-SUP-N2</div>
+      <div class="bar-track"><div class="bar-fill" style="width:9.4%;background:var(--gray)"><span>397</span></div></div>
+      <div class="bar-pct">3,6%</div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>✓ Destaque:</strong> Acesso (41%) + Avaliação de Desempenho (23%) = 64% de toda a base concentrada em apenas 2 produtos.
+    Learning.Rocks tem a maior proporção de Questions (83%) e 77% de automabilidade — excelente ponto de entrada para uma prova de conceito.
+  </div>
+</div>
+
+<!-- ── TAB 3: SLA & CSAT ───────────────────────────────────────────────── -->
+<div id="sla-csat" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">Saúde Operacional — SLA & CSAT</div>
+    <div class="section-subtitle">Indicadores de qualidade e tempo de atendimento · Jan–Fev 2026</div>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="sla-grid">
+    <div class="sla-card">
+      <div class="sla-big" style="color:var(--green)">85%</div>
+      <div class="sla-label">SLA de 1ª Resposta cumprido</div>
+      <div class="sla-sub" style="color:var(--red)">⚠ 15% com atraso — 1.473 tickets</div>
+      <div style="margin-top:.75rem;font-size:.78rem;color:var(--gray);line-height:1.5">
+        A IA entrega primeira resposta em &lt;5min 24/7 — eliminaria praticamente todos os atrasos.
+      </div>
+    </div>
+    <div class="sla-card">
+      <div class="sla-big" style="color:var(--green)">86%</div>
+      <div class="sla-label">SLA de Fechamento cumprido</div>
+      <div class="sla-sub" style="color:var(--red)">⚠ 14% com atraso — 1.511 tickets</div>
+      <div style="margin-top:.75rem;font-size:.78rem;color:var(--gray);line-height:1.5">
+        Tickets de Acesso N1 fechados automaticamente reduziriam o backlog de atrasos diretamente.
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-card" style="margin-bottom:1.5rem">
+    <div class="stat-card-title">CSAT — Distribuição de Notas (1.954 avaliações · 17,9% de taxa de resposta)</div>
+    <div style="display:grid;grid-template-columns:1fr 2fr 1fr;gap:1.5rem;align-items:center;padding:.5rem 0">
+      <div style="text-align:center">
+        <div style="font-size:2.8rem;font-weight:800;color:var(--green);font-family:'DM Mono',monospace">92%</div>
+        <div style="font-size:.78rem;color:var(--gray);margin-top:.25rem">Nota máxima (2.0)</div>
+        <div style="font-size:.72rem;color:var(--gray)">1.806 respostas</div>
+      </div>
+      <div>
+        <div class="mini-stat">
+          <span class="mini-stat-label">⭐⭐ Nota máxima (2.0)</span>
+          <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:92.4%;background:var(--green)"></div></div>
+          <span class="mini-stat-val" style="color:var(--green)">92,4%</span>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-stat-label">⭐ Nota média (1.0)</span>
+          <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:3.2%;background:var(--yellow)"></div></div>
+          <span class="mini-stat-val" style="color:var(--yellow)">3,2%</span>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-stat-label">✗ Nota baixa (0.0)</span>
+          <div class="mini-stat-bar"><div class="mini-stat-fill" style="width:4.4%;background:var(--red)"></div></div>
+          <span class="mini-stat-val" style="color:var(--red)">4,4%</span>
+        </div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:2.8rem;font-weight:800;color:var(--red);font-family:'DM Mono',monospace">7,6%</div>
+        <div style="font-size:.78rem;color:var(--gray);margin-top:.25rem">Insatisfação acumulada</div>
+        <div style="font-size:.72rem;color:var(--gray)">148 respostas</div>
+      </div>
+    </div>
+    <div style="margin-top:1rem;padding:.75rem;background:var(--yellow-light);border-radius:8px;font-size:.78rem;color:#92400E">
+      ⚠ <strong>Taxa de resposta de 17,9%</strong> — apenas 1 em cada 6 tickets recebe avaliação. Com IA, é possível automatizar o envio de CSAT imediatamente após o fechamento, aumentando a taxa de coleta significativamente.
+    </div>
+  </div>
+
+  <div class="stat-card" style="margin-bottom:1.5rem">
+    <div class="stat-card-title">Distribuição de Tickets por Agente</div>
+    <div id="agentList">
+      <div class="agent-row"><div class="agent-avatar">LS</div><div class="agent-name">Larissa Speiar</div><div class="agent-bar"><div class="agent-bar-fill" style="width:100%"></div></div><div class="agent-tickets">2.569</div></div>
+      <div class="agent-row"><div class="agent-avatar">RR</div><div class="agent-name">Ronaldo Resende</div><div class="agent-bar"><div class="agent-bar-fill" style="width:95%"></div></div><div class="agent-tickets">2.445</div></div>
+      <div class="agent-row"><div class="agent-avatar">ES</div><div class="agent-name">Emília Santana</div><div class="agent-bar"><div class="agent-bar-fill" style="width:92%"></div></div><div class="agent-tickets">2.371</div></div>
+      <div class="agent-row"><div class="agent-avatar">GP</div><div class="agent-name">Gabriel Pires</div><div class="agent-bar"><div class="agent-bar-fill" style="width:20%"></div></div><div class="agent-tickets">513</div></div>
+      <div class="agent-row"><div class="agent-avatar">AV</div><div class="agent-name">Amanda Vaz</div><div class="agent-bar"><div class="agent-bar-fill" style="width:19%"></div></div><div class="agent-tickets">501</div></div>
+      <div class="agent-row"><div class="agent-avatar">MS</div><div class="agent-name">Mirian Silva</div><div class="agent-bar"><div class="agent-bar-fill" style="width:17%"></div></div><div class="agent-tickets">430</div></div>
+      <div class="agent-row"><div class="agent-avatar">JC</div><div class="agent-name">João Carlos Melo Leite</div><div class="agent-bar"><div class="agent-bar-fill" style="width:15%"></div></div><div class="agent-tickets">376</div></div>
+      <div class="agent-row"><div class="agent-avatar">KN</div><div class="agent-name">Khatlen Nascimento</div><div class="agent-bar"><div class="agent-bar-fill" style="width:10%"></div></div><div class="agent-tickets">263</div></div>
+    </div>
+    <div style="margin-top:1rem;padding:.75rem;background:var(--uol-light);border-radius:8px;font-size:.78rem;color:var(--uol-dark)">
+      📌 <strong>3 agentes concentram 68% dos tickets</strong> (Larissa, Ronaldo, Emília). Com IA resolvendo os N1 de Acesso, a carga desses agentes seria reduzida drasticamente — liberando capacidade para tickets de maior complexidade.
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>✓ Oportunidade imediata de SLA:</strong> Os 15% de tickets com atraso na 1ª resposta (1.473 tickets/bimestre) poderiam ser eliminados quase integralmente com atendimento automatizado — especialmente os de Acesso N1, que representam a maior parcela.
+  </div>
+</div>
+
+<!-- ── TAB 4: IMPACTO OPERACIONAL ─────────────────────────────────────── -->
+<div id="impacto" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">Impacto Operacional</div>
+    <div class="section-subtitle">Projeção de ganhos com automação · ajuste os controles para sua realidade</div>
+    <div class="section-rule"></div>
+  </div>
+
+  <div style="background:var(--uol-light);border:1px solid var(--uol-border);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center">
+    <div style="font-size:.875rem;font-weight:600;color:var(--uol-dark);flex:1;min-width:160px">
+      Contexto da operação
+      <span style="display:block;font-size:.75rem;font-weight:400;color:var(--gray);margin-top:.2rem">Ajuste para refletir sua realidade</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:.25rem">
+      <div style="font-size:.7rem;font-weight:600;color:var(--uol);text-transform:uppercase;letter-spacing:.05em">1ª resposta (h)</div>
+      <div style="display:flex;align-items:center;gap:.75rem">
+        <button class="ctrl-btn" onclick="changeOp('ttr',-1)">−</button>
+        <div class="ctrl-val-op" id="op-ttr">3</div>
+        <button class="ctrl-btn" onclick="changeOp('ttr',+1)">+</button>
+      </div>
+    </div>
+    <div class="op-sep"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:.25rem">
+      <div style="font-size:.7rem;font-weight:600;color:var(--uol);text-transform:uppercase;letter-spacing:.05em">Resolução (h)</div>
+      <div style="display:flex;align-items:center;gap:.75rem">
+        <button class="ctrl-btn" onclick="changeOp('trt',-4)">−</button>
+        <div class="ctrl-val-op" id="op-trt">24</div>
+        <button class="ctrl-btn" onclick="changeOp('trt',+4)">+</button>
+      </div>
+    </div>
+    <div class="op-sep"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:.25rem">
+      <div style="font-size:.7rem;font-weight:600;color:var(--uol);text-transform:uppercase;letter-spacing:.05em">CSAT atual (%)</div>
+      <div style="display:flex;align-items:center;gap:.75rem">
+        <button class="ctrl-btn" onclick="changeOp('csat',-5)">−</button>
+        <div class="ctrl-val-op" id="op-csat">92</div>
+        <button class="ctrl-btn" onclick="changeOp('csat',+5)">+</button>
+      </div>
+    </div>
+    <div class="op-sep"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:.25rem">
+      <div style="font-size:.7rem;font-weight:600;color:var(--uol);text-transform:uppercase;letter-spacing:.05em">Tickets/mês</div>
+      <div style="display:flex;align-items:center;gap:.75rem">
+        <button class="ctrl-btn" onclick="changeOp('vol',-100)">−</button>
+        <div class="ctrl-val-op" id="op-vol">5.500</div>
+        <button class="ctrl-btn" onclick="changeOp('vol',+100)">+</button>
+      </div>
+      <div style="font-size:.68rem;color:var(--gray);opacity:.8">±100 por clique</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem" id="metricsGrid"></div>
+
+  <div style="background:var(--white);border:1px solid var(--gray-border);border-radius:14px;padding:1.75rem;margin-bottom:1.5rem">
+    <div style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray);margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem">
+      <span style="display:block;width:3px;height:14px;background:var(--uol);border-radius:2px"></span>
+      Capacidade de Escala sem Contratar
+    </div>
+    <div id="scaleGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem"></div>
+  </div>
+
+  <div style="background:var(--white);border:1px solid var(--gray-border);border-radius:14px;padding:1.75rem;margin-bottom:1.5rem">
+    <div style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray);margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem">
+      <span style="display:block;width:3px;height:14px;background:var(--uol);border-radius:2px"></span>
+      O que o time ganha com esse tempo
+    </div>
+    <div id="timeGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem"></div>
+  </div>
+
+  <div class="info-box">
+    <strong>✓ Perspectiva:</strong> Com 64% dos tickets resolvidos pela IA no cenário Realista,
+    os agentes focam nos <strong id="humanTickets">1.980</strong> tickets mensais que realmente precisam de julgamento humano —
+    escaladas N2/N3, Bugs, Feature Requests e casos de Sucesso Low Touch (churn, downsell).
+  </div>
+
+  <div class="demo-cta">
+    <h3>Próximo passo: Demo ao vivo 🚀</h3>
+    <p>Apresentamos a plataforma funcionando com casos reais da operação UOL EdTech.<br>Você vê a IA respondendo dúvidas de Acesso e Avaliação de Desempenho antes de qualquer decisão.</p>
+    <button class="demo-btn">Agendar demonstração →</button>
+  </div>
+</div>
+
+<!-- ── TAB 5: METODOLOGIA ──────────────────────────────────────────────── -->
+<div id="metodologia" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">Metodologia — Como calculamos o teto</div>
+    <div class="section-subtitle">Transparência sobre as premissas deste diagnóstico não-convencional</div>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="warn-box" style="margin-bottom:1.5rem">
+    ⚠️ <strong>Diagnóstico baseado em metadados operacionais.</strong> Por indisponibilidade das transcrições de conversa, este diagnóstico não segue o método padrão Cloud Humans de análise de conteúdo. As estimativas de teto são conservadoras e baseadas em proxies operacionais dos tickets.
+  </div>
+
+  <div class="card-grid-3">
+    <div class="stat-card">
+      <div class="stat-card-title">🎯 Proxy 1 — Categoria</div>
+      <div style="font-size:.82rem;color:var(--text);line-height:1.6;margin-bottom:.75rem">
+        <strong>Question</strong> = dúvidas simples, FAQ-like. Alta propensão à automação via base de conhecimento.<br><br>
+        <strong>Conseguiu resolver</strong> = cliente resolveu sozinho antes do fechamento — baixíssimo esforço humano.
+      </div>
+      <div style="font-size:.75rem;color:var(--gray)">Peso no teto: principal sinal de automabilidade</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-title">🎯 Proxy 2 — Nível N1</div>
+      <div style="font-size:.82rem;color:var(--text);line-height:1.6;margin-bottom:.75rem">
+        <strong>N1</strong> = ticket resolvido no primeiro nível, sem escalada. Indica que o conteúdo não exige expertise especializada nem acesso a sistemas complexos.<br><br>
+        73,9% dos tickets são N1 — o sinal mais forte do conjunto.
+      </div>
+      <div style="font-size:.75rem;color:var(--gray)">Peso no teto: filtro de elegibilidade para automação</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-title">🎯 Proxy 3 — Produto Acesso</div>
+      <div style="font-size:.82rem;color:var(--text);line-height:1.6;margin-bottom:.75rem">
+        81% dos tickets de Acesso são Tasks — analisando os nomes: "Dúvidas de acesso" (3.382) e "2FA" (127). São solicitações de reset de senha e problemas de login — ultra-repetitivos e automatizáveis.
+      </div>
+      <div style="font-size:.75rem;color:var(--gray)">Peso no teto: exceção inclusa no cenário Conservador</div>
+    </div>
+  </div>
+
+  <div class="stat-card" style="margin-bottom:1.5rem">
+    <div class="stat-card-title">📐 Como os cenários são calculados</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5rem;margin-top:.5rem">
+      <div style="padding:1rem;background:var(--gray-light);border-radius:10px">
+        <div style="font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:.5rem">Conservador — 56%</div>
+        <div style="font-size:.78rem;color:var(--gray);line-height:1.6">
+          Question N1 + Conseguiu Resolver N1 + Tasks de Acesso N1.<br><br>
+          Só inclui o que é <em>inequivocamente</em> repetitivo e padronizável sem integração de sistemas.
+        </div>
+        <div style="margin-top:.75rem;font-size:.78rem;font-weight:700;color:var(--text)">6.115 tickets</div>
+      </div>
+      <div style="padding:1rem;background:var(--uol-light);border-radius:10px;border:1.5px solid var(--uol-border)">
+        <div style="font-size:.9rem;font-weight:700;color:var(--uol-dark);margin-bottom:.5rem">Realista — 64% ★</div>
+        <div style="font-size:.78rem;color:var(--gray);line-height:1.6">
+          Question + Task + Conseguiu Resolver, todos em N1.<br><br>
+          Considera que boa parte das Tasks são também padronizáveis com integrações básicas (SSO, reset automático).
+        </div>
+        <div style="margin-top:.75rem;font-size:.78rem;font-weight:700;color:var(--uol-dark)">6.974 tickets</div>
+      </div>
+      <div style="padding:1rem;background:var(--gray-light);border-radius:10px">
+        <div style="font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:.5rem">Otimista — 74%</div>
+        <div style="font-size:.78rem;color:var(--gray);line-height:1.6">
+          Todo ticket classificado como N1, independente da categoria.<br><br>
+          Requer integrações profundas com os sistemas da plataforma para executar ações.
+        </div>
+        <div style="margin-top:.75rem;font-size:.78rem;font-weight:700;color:var(--text)">8.078 tickets</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>✓ Próximo passo recomendado:</strong> Para refinar estas estimativas, o ideal é amostrar 50–100 tickets de cada categoria (Acesso/Question e Acesso/Task) e verificar manualmente se o conteúdo é realmente automatizável. Isso transformaria o proxy em evidência direta e daria mais segurança ao cliente para avançar.
+  </div>
+</div>
+
+</main>
+
+<script>
+const TETO = { Conservador: 56, Realista: 64, Otimista: 74 };
+const IA = { Conservador: 0.56, Realista: 0.64, Otimista: 0.74 };
+let curIA = 0.64;
+let op = { ttr:3, trt:24, csat:92, vol:5500 };
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id==='impacto') renderImpact();
+}
+
+function setHero(name) {
+  document.querySelectorAll('.sc-sel-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sel-'+name).classList.add('active');
+  document.getElementById('hero-teto').textContent = TETO[name]+'%';
+  document.getElementById('hero-teto-sub').textContent = 'Cenário '+name;
+  curIA = IA[name];
+}
+
+function fmt(n) { return n.toLocaleString('pt-BR'); }
+
+function changeOp(key, d) {
+  const limits = { ttr:[1,48], trt:[4,168], csat:[10,100], vol:[500,50000] };
+  op[key] = Math.max(limits[key][0], Math.min(limits[key][1], op[key]+d));
+  renderImpact();
+}
+
+function renderImpact() {
+  const iaVol   = Math.round(op.vol * curIA);
+  const human   = op.vol - iaVol;
+  const trtIA   = Math.round(op.trt * 0.30);
+  const csatIA  = Math.min(98, Math.round(op.csat * 1.05));
+  const pctFree = Math.round(iaVol/op.vol*100);
+
+  document.getElementById('op-ttr').textContent  = op.ttr;
+  document.getElementById('op-trt').textContent  = op.trt;
+  document.getElementById('op-csat').textContent = op.csat;
+  document.getElementById('op-vol').textContent  = fmt(op.vol);
+  const ht = document.getElementById('humanTickets');
+  if (ht) ht.textContent = fmt(human);
+
+  document.getElementById('metricsGrid').innerHTML = `
+    <div class="impact-card highlight">
+      <div class="impact-label">⚡ Tempo de 1ª Resposta</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">${op.ttr}h</div><div class="impact-sub">Hoje</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">&lt;5min</div><div class="impact-sub">Com IA</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">↓ ${Math.round(op.ttr*60/5)}x mais rápido</span></div>
+    </div>
+    <div class="impact-card">
+      <div class="impact-label">🕐 Tempo de Resolução</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">${op.trt}h</div><div class="impact-sub">Hoje</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">${trtIA}h</div><div class="impact-sub">Automáticos</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">↓ 70% mais rápido</span></div>
+    </div>
+    <div class="impact-card">
+      <div class="impact-label">😊 CSAT Estimado</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">${op.csat}%</div><div class="impact-sub">Hoje</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">${csatIA}%</div><div class="impact-sub">Projeção</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">+ taxa de coleta de CSAT</span></div>
+    </div>
+    <div class="impact-card highlight">
+      <div class="impact-label">🤖 Tickets Resolvidos pela IA</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">0</div><div class="impact-sub">Hoje</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">${fmt(iaVol)}</div><div class="impact-sub">Por mês</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">${pctFree}% do volume total</span></div>
+    </div>`;
+
+  const v15=Math.round(op.vol*1.5), v2=op.vol*2, v3=op.vol*3;
+  document.getElementById('scaleGrid').innerHTML = `
+    <div class="scale-card"><div class="scale-val">+50%</div><div class="scale-label">${fmt(v15)} tickets/mês<br>sem novo agente</div></div>
+    <div class="scale-card featured"><div class="scale-val">2×</div><div class="scale-label">${fmt(v2)} tickets/mês<br>mesma equipe</div></div>
+    <div class="scale-card"><div class="scale-val">3×</div><div class="scale-label">${fmt(v3)} tickets/mês<br>sem contratar</div></div>`;
+
+  const hrs = Math.round(pctFree/100*8*22); // 8h/dia 22 dias
+  document.getElementById('timeGrid').innerHTML = `
+    <div class="time-card"><div class="time-icon">⏱️</div><div class="time-title">${fmt(hrs)}h liberadas/mês</div><div class="time-desc">Estimativa de horas que o time para de gastar com tickets N1 repetitivos de Acesso e perguntas simples de produto.</div></div>
+    <div class="time-card"><div class="time-icon">🎯</div><div class="time-title">Foco em N2/N3 e Sucesso</div><div class="time-desc">Os ${fmt(human)} tickets humanos recebem atenção total — escaladas, Bugs, Feature Requests, Churn e Downsell.</div></div>
+    <div class="time-card"><div class="time-icon">📈</div><div class="time-title">SLA próximo de 100%</div><div class="time-desc">Com IA resolvendo N1 em &lt;5min, os 15% de tickets com atraso na 1ª resposta seriam praticamente eliminados.</div></div>`;
+}
+
+renderImpact();
+</script>
+</body>
+</html>
