@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico de Automação — BAW Clothing × Cloud Humans</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --brand: #000000; --brand-dark: #000000; --brand-light: #EAEAEA; --brand-mid: #8C8C8C;
+  --ch-orange: #FF8C42; --ch-orange-light: #FFF5EE;
+  --green: #10B981; --green-light: #ECFDF5;
+  --amber: #F59E0B; --amber-light: #FFFBEB;
+  --blue: #3B82F6; --blue-light: #EFF6FF;
+  --red: #EF4444;
+  --dark: #1A0A14; --gray: #6B7280;
+  --gray-light: #FBF7F9; --gray-border: #EDE0E8;
+  --white: #FFFFFF; --text: #1A0A14;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--gray-light); color:var(--text); min-height:100vh; }
+.site-header { background:var(--white); border-bottom:1px solid var(--gray-border); padding:0 2rem;
+  display:flex; align-items:center; justify-content:space-between; height:60px; position:sticky; top:0; z-index:100; overflow:visible; }
+.logos { display:flex; align-items:center; gap:1.25rem; }
+.logo-client { font-size:1.5rem; font-weight:800; color:var(--brand); letter-spacing:-0.04em; font-family:'DM Sans',sans-serif; }
+.logo-sep { width:1px; height:24px; background:var(--gray-border); }
+.header-badge { background:var(--brand-light); color:var(--brand-dark); font-size:0.75rem; font-weight:600; padding:0.3rem 0.75rem; border-radius:20px; letter-spacing:0.02em; }
+.nav-tabs { background:var(--white); border-bottom:1px solid var(--gray-border); display:flex; padding:0 2rem; overflow-x:auto; }
+.nav-tab { padding:0.875rem 1.25rem; font-size:0.85rem; font-weight:500; color:var(--gray); cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap;
+  transition:all 0.2s; background:none; border-top:none; border-left:none; border-right:none; font-family:'DM Sans',sans-serif; }
+.nav-tab:hover { color:var(--brand); }
+.nav-tab.active { color:var(--brand); border-bottom-color:var(--brand); font-weight:600; }
+.main { max-width:1100px; margin:0 auto; padding:2.5rem 2rem; }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+.section-header { margin-bottom:2rem; }
+.section-title { font-size:1.5rem; font-weight:700; color:var(--text); letter-spacing:-0.02em; }
+.section-subtitle { font-size:0.875rem; color:var(--gray); margin-top:0.35rem; }
+.section-rule { width:32px; height:3px; background:var(--brand); border-radius:2px; margin-top:0.6rem; }
+.hero-grid { display:grid; grid-template-columns:1fr 1fr 1fr 1fr 1fr; gap:1rem; margin-bottom:1rem; }
+.hero-card { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.4rem; position:relative; overflow:hidden; }
+.hero-card.featured { background:linear-gradient(135deg, var(--brand-dark) 0%, var(--brand) 100%); border-color:transparent; }
+.hero-card .label { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--gray); margin-bottom:0.5rem; }
+.hero-card.featured .label { color:rgba(255,255,255,0.75); }
+.hero-card .value { font-size:1.9rem; font-weight:700; color:var(--text); letter-spacing:-0.03em; line-height:1; }
+.hero-card.featured .value { color:white; font-size:2.2rem; }
+.hero-card .sub { font-size:0.75rem; color:var(--gray); margin-top:0.4rem; }
+.hero-card.featured .sub { color:rgba(255,255,255,0.75); }
+.accent-bar { position:absolute; bottom:0; left:0; height:3px; width:100%; background:var(--brand); border-radius:0 0 14px 14px; }
+.hero-card.featured .accent-bar { background:rgba(255,255,255,0.3); }
+.sc-sel-row { display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem; }
+.sc-sel-btn { padding:0.35rem 0.9rem; border-radius:20px; font-size:0.8rem; font-weight:600; cursor:pointer;
+  border:1.5px solid var(--gray-border); background:white; color:var(--gray); transition:all 0.15s; font-family:'DM Sans',sans-serif; }
+.sc-sel-btn:hover { border-color:var(--brand); color:var(--brand); }
+.sc-sel-btn.active { background:var(--brand); border-color:var(--brand); color:white; }
+.tag-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:2rem; }
+.tag-card { background:var(--white); border:1px solid var(--gray-border); border-radius:12px; padding:1.25rem; border-top:3px solid var(--brand); }
+.tag-card.orange { border-top-color:var(--ch-orange); }
+.tag-card.blue { border-top-color:var(--blue); }
+.tag-name { font-weight:700; font-size:0.95rem; color:var(--text); margin-bottom:0.25rem; }
+.tag-badge { display:inline-block; font-size:0.7rem; font-weight:700; padding:0.2rem 0.5rem; border-radius:6px; margin-bottom:0.75rem; background:var(--brand-light); color:var(--brand-dark); }
+.tag-card.orange .tag-badge { background:var(--ch-orange-light); color:var(--ch-orange); }
+.tag-card.blue .tag-badge { background:var(--blue-light); color:var(--blue); }
+.tag-desc { font-size:0.8rem; color:var(--gray); line-height:1.5; }
+.tag-pills { display:flex; gap:0.4rem; margin-top:0.75rem; flex-wrap:wrap; }
+.pill { font-size:0.68rem; font-weight:700; padding:0.2rem 0.5rem; border-radius:4px; }
+.pill-brand { background:var(--brand-light); color:var(--brand-dark); }
+.pill-orange { background:var(--ch-orange-light); color:var(--ch-orange); }
+.pill-blue { background:var(--blue-light); color:var(--blue); }
+.info-box { background:var(--green-light); border-left:3px solid var(--green); border-radius:0 10px 10px 0; padding:1rem 1.25rem; margin-top:1.5rem; font-size:0.875rem; color:var(--text); }
+.info-box strong { color:var(--green); }
+.brand-info-box { background:var(--brand-light); border-left:3px solid var(--brand); border-radius:0 10px 10px 0; padding:1rem 1.25rem; margin-bottom:2rem; font-size:0.85rem; color:var(--brand-dark); display:flex; align-items:center; gap:1rem; }
+.comp-section { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.75rem; }
+.comp-title { font-size:1rem; font-weight:700; margin-bottom:0.25rem; }
+.comp-sub { font-size:0.8rem; color:var(--gray); margin-bottom:1.5rem; }
+.bar-row { display:flex; align-items:center; gap:1rem; margin-bottom:0.875rem; }
+.bar-label { font-size:0.8rem; font-weight:500; color:var(--text); width:280px; flex-shrink:0; }
+.bar-track { flex:1; height:28px; background:var(--gray-light); border-radius:6px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:6px; display:flex; align-items:center; padding-left:0.75rem; }
+.bar-fill span { font-size:0.72rem; font-weight:600; color:white; white-space:nowrap; }
+.bar-pct { font-size:0.85rem; font-weight:700; color:var(--text); width:42px; text-align:right; }
+.bar-tag { font-size:0.7rem; font-weight:600; padding:0.15rem 0.5rem; border-radius:4px; width:90px; text-align:center; }
+.bar-tag.edicao { background:var(--ch-orange-light); color:var(--ch-orange); }
+.bar-tag.conteudo { background:var(--brand-light); color:var(--brand-dark); }
+.bar-tag.visualizacao { background:var(--blue-light); color:var(--blue); }
+.ctrl-btn { width:36px; height:36px; border-radius:50%; border:2px solid var(--brand); background:white; color:var(--brand); font-size:1.2rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.15s; font-family:'DM Sans',sans-serif; }
+.ctrl-btn:hover { background:var(--brand); color:white; }
+.ctrl-val-op { font-size:1.4rem; font-weight:700; color:var(--brand); min-width:4.5rem; text-align:center; font-family:'DM Mono',monospace; }
+.op-sep { width:1px; background:var(--brand-mid); align-self:stretch; opacity:0.4; }
+.impact-card { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; padding:1.5rem; }
+.impact-card.highlight { border-color:var(--brand); }
+.impact-label { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--gray); margin-bottom:0.75rem; }
+.impact-compare { display:flex; align-items:center; gap:1rem; margin-bottom:0.75rem; }
+.impact-before, .impact-after { text-align:center; flex:1; }
+.impact-arrow { font-size:1.2rem; color:var(--brand); }
+.impact-val { font-size:1.6rem; font-weight:800; font-family:'DM Mono',monospace; letter-spacing:-0.03em; line-height:1; }
+.impact-val.before { color:var(--gray); }
+.impact-val.after { color:var(--green); }
+.impact-sub { font-size:0.72rem; color:var(--gray); margin-top:0.3rem; }
+.impact-delta { font-size:0.78rem; font-weight:700; background:var(--green-light); color:var(--green); padding:0.25rem 0.65rem; border-radius:20px; display:inline-block; }
+.scale-card { background:var(--gray-light); border-radius:12px; padding:1.25rem; text-align:center; }
+.scale-card.featured { background:var(--brand-light); border:1.5px solid var(--brand-mid); }
+.scale-val { font-family:'DM Mono',monospace; font-size:1.8rem; font-weight:700; color:var(--brand); letter-spacing:-0.03em; }
+.scale-label { font-size:0.78rem; color:var(--gray); margin-top:0.3rem; line-height:1.4; }
+.time-card { background:var(--white); border:1px solid var(--gray-border); border-radius:12px; padding:1.25rem; }
+.time-icon { font-size:1.4rem; margin-bottom:0.5rem; }
+.time-title { font-size:0.9rem; font-weight:700; color:var(--text); margin-bottom:0.3rem; }
+.time-desc { font-size:0.78rem; color:var(--gray); line-height:1.45; }
+.methods-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
+.method-card { background:var(--white); border:1px solid var(--gray-border); border-radius:12px; overflow:hidden; }
+.method-head { background:var(--brand); color:white; padding:0.875rem 1rem; font-weight:700; font-size:0.9rem; }
+.method-body { padding:1rem; }
+.method-desc { font-size:0.8rem; color:var(--gray); margin-bottom:0.875rem; line-height:1.5; font-weight:500; text-align:center; }
+.rating-row { display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; padding:0.25rem 0; }
+.rating-label { color:var(--gray); }
+.method-divider { border:none; border-top:1px solid var(--gray-border); margin:0.75rem 0; }
+.vant { font-size:0.78rem; color:var(--green); font-weight:600; margin-bottom:0.2rem; }
+.risco { font-size:0.78rem; color:var(--ch-orange); font-weight:600; margin-bottom:0.2rem; margin-top:0.5rem; }
+.method-text { font-size:0.76rem; color:var(--gray); line-height:1.45; }
+.demo-cta { background:linear-gradient(135deg, var(--brand-dark) 0%, var(--brand) 100%); border-radius:16px; padding:2.5rem; text-align:center; color:white; margin-top:2rem; }
+.demo-cta h3 { font-size:1.4rem; font-weight:700; margin-bottom:0.5rem; }
+.demo-cta p { opacity:0.85; font-size:0.9rem; margin-bottom:1.5rem; }
+.demo-btn { display:inline-block; background:white; color:var(--brand-dark); font-weight:700; font-size:0.9rem; padding:0.875rem 2rem; border-radius:50px; cursor:pointer; transition:all 0.2s; border:none; font-family:'DM Sans',sans-serif; }
+.demo-btn:hover { transform:translateY(-1px); box-shadow:0 4px 16px rgba(0,0,0,0.15); }
+.audit-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }
+.ticket-card { background:var(--white); border:1px solid var(--gray-border); border-radius:14px; overflow:hidden; transition:box-shadow 0.2s; }
+.ticket-card:hover { box-shadow:0 4px 20px rgba(0,0,0,0.07); }
+.ticket-head { padding:0.875rem 1.25rem; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--gray-border); background:var(--gray-light); }
+.ticket-tag-label { font-size:0.72rem; font-weight:700; font-family:'DM Mono',monospace; color:var(--gray); letter-spacing:0.02em; }
+.ticket-badge { font-size:0.68rem; font-weight:700; padding:0.2rem 0.6rem; border-radius:20px; white-space:nowrap; }
+.ticket-badge.edicao { background:var(--ch-orange-light); color:var(--ch-orange); }
+.ticket-badge.visualizacao { background:var(--blue-light); color:var(--blue); }
+.ticket-badge.conteudo { background:var(--brand-light); color:var(--brand-dark); }
+.ticket-body { padding:1.25rem; }
+.ticket-chat { margin-bottom:1rem; display:flex; flex-direction:column; gap:0.5rem; }
+.msg-row { display:flex; gap:0.5rem; align-items:flex-start; }
+.msg-row.right { flex-direction:row-reverse; }
+.msg-bubble { font-size:0.8rem; line-height:1.45; padding:0.5rem 0.75rem; border-radius:12px; max-width:80%; }
+.msg-bubble.client { background:#f0f2f5; color:var(--text); border-radius:12px 12px 12px 4px; }
+.msg-bubble.agent { background:var(--brand-light); color:var(--brand-dark); border-radius:12px 12px 4px 12px; }
+.msg-who { font-size:0.65rem; color:var(--gray); margin-top:0.15rem; white-space:nowrap; }
+.ticket-why { background:var(--gray-light); border-radius:8px; padding:0.75rem 1rem; font-size:0.78rem; color:var(--gray); line-height:1.5; border-left:3px solid var(--brand); }
+.ticket-why strong { color:var(--brand-dark); }
+.audit-filter-bar { display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; margin-bottom:1.25rem; }
+.audit-filter-bar .filter-label { font-size:0.78rem; font-weight:600; color:var(--gray); margin-right:0.25rem; }
+.filter-btn { padding:0.3rem 0.85rem; border-radius:20px; font-size:0.78rem; font-weight:600; cursor:pointer; border:1.5px solid var(--gray-border); background:white; color:var(--gray); transition:all 0.15s; font-family:'DM Sans',sans-serif; white-space:nowrap; }
+.filter-btn:hover { border-color:var(--brand); color:var(--brand); }
+.filter-btn.active { background:var(--brand); border-color:var(--brand); color:white; }
+.filter-btn.edicao.active { background:var(--ch-orange); border-color:var(--ch-orange); color:white; }
+.filter-btn.viz.active { background:var(--blue); border-color:var(--blue); color:white; }
+.filter-btn.cont.active { background:var(--brand); border-color:var(--brand); color:white; }
+.filter-sep { width:1px; height:20px; background:var(--gray-border); margin:0 0.25rem; }
+.audit-count { font-size:0.78rem; color:var(--gray); margin-left:auto; }
+.ticket-card.hidden { display:none; }
+@media(max-width:768px) {
+  .hero-grid { grid-template-columns:1fr 1fr; }
+  .tag-grid { grid-template-columns:1fr; }
+  .methods-grid { grid-template-columns:1fr 1fr; }
+  .bar-label { width:150px; font-size:0.72rem; }
+  .audit-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="logos">
+    <div class="logo-client">BAW Clothing</div>
+    <div class="logo-sep"></div>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" style="height:44px;width:auto;display:block" aria-label="cloud humans"><circle cx="22" cy="42" r="15" fill="#FFC6A1"/><circle cx="40" cy="32" r="17" fill="#FF7A33"/><text x="72" y="30" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif" font-weight="800" font-size="22" fill="#121212">cloud</text><text x="72" y="56" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif" font-weight="800" font-size="22" fill="#121212">humans</text></svg>
+  </div>
+  <div class="header-badge">Diagnóstico de Automação · 200 tickets analisados</div>
+</header>
+<nav class="nav-tabs">
+  <button class="nav-tab active" onclick="showTab('visao-geral',this)">Visão Geral</button>
+  <button class="nav-tab" onclick="showTab('composicao',this)">Composição da Base</button>
+  <button class="nav-tab" onclick="showTab('impacto',this)">Impacto Operacional</button>
+  <button class="nav-tab" onclick="showTab('operacao',this)">Alinhamento Operacional</button>
+  <button class="nav-tab" onclick="showTab('auditoria',this)">Amostras de Auditoria</button>
+</nav>
+<main class="main">
+
+<div id="visao-geral" class="tab-content active">
+  <div class="section-header">
+    <div class="section-title">Diagnóstico de Automação — BAW Clothing</div>
+    <div class="section-subtitle">200 conversas de suporte analisadas · 8 temas identificados · 33 conteúdos ideais mapeados</div>
+    <div class="section-rule"></div>
+  </div>
+  <div class="sc-sel-row">
+    <span style="font-size:0.8rem;font-weight:600;color:var(--gray)">Cenário:</span>
+    <button class="sc-sel-btn" id="sel-Conservador" onclick="setHeroScenario('Conservador')">Conservador</button>
+    <button class="sc-sel-btn active" id="sel-Realista" onclick="setHeroScenario('Realista')">Realista</button>
+    <button class="sc-sel-btn" id="sel-Otimista" onclick="setHeroScenario('Otimista')">Otimista</button>
+  </div>
+  <div class="hero-grid">
+    <div class="hero-card featured">
+      <div class="label">Teto de Automação</div>
+      <div class="value" id="hero-teto">81%</div>
+      <div class="sub" id="hero-teto-sub">Cenário Realista</div>
+      <div class="accent-bar"></div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Tickets Analisados</div>
+      <div class="value">200</div>
+      <div class="sub">8 temas · base Últimos 60 dias</div>
+      <div class="accent-bar"></div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Conteúdo</div>
+      <div class="value" style="color:var(--brand)">38%</div>
+      <div class="sub">75 tickets · <span id="hero-teto-c" style="font-weight:700;color:var(--brand)">teto 100%</span></div>
+      <div class="accent-bar" style="background:var(--brand)"></div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Edição</div>
+      <div class="value" style="color:var(--ch-orange)">31%</div>
+      <div class="sub">62 tickets · <span id="hero-teto-e" style="font-weight:700;color:var(--ch-orange)">teto 65%</span></div>
+      <div class="accent-bar" style="background:var(--ch-orange)"></div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Visualização</div>
+      <div class="value" style="color:var(--blue)">32%</div>
+      <div class="sub">63 tickets · <span id="hero-teto-v" style="font-weight:700;color:var(--blue)">teto 75%</span></div>
+      <div class="accent-bar" style="background:var(--blue)"></div>
+    </div>
+  </div>
+  <div class="brand-info-box">
+    <span style="font-size:1.2rem">📋</span>
+    <div>
+      <strong>Sobre a análise:</strong> Amostra de <strong>200 conversas auditadas</strong> — streetwear brasileiro (bawclothing.com.br) com operação de SAC via WhatsApp no Revi — base focada em e-commerce de camisetas, moletons e bermudas.
+    </div>
+  </div>
+  <div class="section-header">
+    <div class="section-title" style="font-size:1.15rem">Comportamento operacional do atendimento atual</div>
+    <div class="section-subtitle">Como o bot e o time humano estão resolvendo os tickets hoje</div>
+    <div class="section-rule"></div>
+  </div>
+  <div class="hero-grid">
+    <div class="hero-card">
+      <div class="label">Bot reteve</div>
+      <div class="value" style="color:#22c55e">5.0%</div>
+      <div class="sub">10 tickets · resolvidos sem humano</div>
+      <div class="accent-bar" style="background:#22c55e"></div>
+    </div>
+    <div class="hero-card featured">
+      <div class="label">Bot transbordou</div>
+      <div class="value" style="color:#ef4444">94.5%</div>
+      <div class="sub">189 tickets · triagem sem resolução, humano assume</div>
+      <div class="accent-bar" style="background:#ef4444"></div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Foi direto ao humano</div>
+      <div class="value" style="color:var(--gray-dark)">0.5%</div>
+      <div class="sub">1 ticket · nem passou pelo bot</div>
+      <div class="accent-bar"></div>
+    </div>
+    <div class="hero-card">
+      <div class="label">Abandono do cliente</div>
+      <div class="value" style="color:#f59e0b">11.0%</div>
+      <div class="sub">22 tickets · cliente saiu sem ser atendido</div>
+      <div class="accent-bar" style="background:#f59e0b"></div>
+    </div>
+  </div>
+  <div class="brand-info-box" style="border-left-color:#ef4444">
+    <span style="font-size:1.2rem">⚠️</span>
+    <div>
+      <strong>Leitura:</strong> Hoje o bot basicamente só tria — <strong>94.5% dos atendimentos transbordam para humano</strong>. Em paralelo, <strong>11% dos clientes saem sem serem atendidos</strong> (principalmente quando voltam ao canal fora do horário e recebem só auto-reply). Esse é o principal gap operacional que a Cloud Humans resolve: automação 24/7 + retenção real no primeiro nível.
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title" style="font-size:1.15rem">Como classificamos os tickets</div>
+    <div class="section-rule"></div>
+  </div>
+  <div class="tag-grid">
+    <div class="tag-card">
+      <div class="tag-name">Conteúdo</div>
+      <div class="tag-badge">100% nos 3 cenários</div>
+      <div class="tag-desc">Dúvidas respondíveis com base de conhecimento — FAQ, procedimentos, instruções. A IA resolve sem integração com sistemas.</div>
+      <div class="tag-pills">
+        <span class="pill pill-brand">Conservador 100%</span>
+        <span class="pill pill-brand">Realista 100%</span>
+        <span class="pill pill-brand">Otimista 100%</span>
+      </div>
+    </div>
+    <div class="tag-card orange">
+      <div class="tag-name">Edição</div>
+      <div class="tag-badge" style="background:var(--ch-orange-light);color:var(--ch-orange)">50% → 65% → 85%</div>
+      <div class="tag-desc">Requer alteração no sistema — cadastros, transferências, liberações, configurações. O teto sobe conforme maturidade das integrações de API.</div>
+      <div class="tag-pills">
+        <span class="pill pill-orange">Conservador 50%</span>
+        <span class="pill pill-orange">Realista 65%</span>
+        <span class="pill pill-orange">Otimista 85%</span>
+      </div>
+    </div>
+    <div class="tag-card blue">
+      <div class="tag-name">Visualização</div>
+      <div class="tag-badge" style="background:var(--blue-light);color:var(--blue)">60% → 75% → 85%</div>
+      <div class="tag-desc">Consulta de dados sem alterar — relatórios, analytics, acompanhamento de status, validação de configurações.</div>
+      <div class="tag-pills">
+        <span class="pill pill-blue">Conservador 60%</span>
+        <span class="pill pill-blue">Realista 75%</span>
+        <span class="pill pill-blue">Otimista 85%</span>
+      </div>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>✓ Contexto BAW Clothing:</strong> 38% de Conteúdo · 31% de Edição · 32% de Visualização. A TAG top-1 <em>Atraso e Rastreio de Pedido</em> concentra 31.5% do volume. As TAGs 1+2 somam 55.5% e 1+2+3 somam 68.5%. Teto de automação varia de <strong>72% (Conservador)</strong> a <strong>91% (Otimista)</strong> conforme integrações de API avançam.
+  </div>
+</div>
+
+<div id="composicao" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">Composição da Base de Suporte</div>
+    <div class="section-subtitle">Top 8 temas · 200 tickets analisados</div>
+    <div class="section-rule"></div>
+  </div>
+  <div class="comp-section">
+    <div class="comp-title">Principais temas de suporte BAW Clothing</div>
+    <div class="comp-sub">Ordenado por volume · % sobre 200 tickets válidos</div>
+    
+    <div class="bar-row">
+      <div class="bar-label">Atraso e Rastreio de Pedido</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:var(--blue)"><span>63 tickets</span></div></div>
+      <div class="bar-pct">31.5%</div>
+      <div class="bar-tag visualizacao">Visualização</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Solicitação de Devolução</div>
+      <div class="bar-track"><div class="bar-fill" style="width:76.2%;background:var(--brand)"><span>48 tickets</span></div></div>
+      <div class="bar-pct">24.0%</div>
+      <div class="bar-tag conteudo">Conteúdo</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Dúvidas Gerais</div>
+      <div class="bar-track"><div class="bar-fill" style="width:41.3%;background:var(--brand)"><span>26 tickets</span></div></div>
+      <div class="bar-pct">13.0%</div>
+      <div class="bar-tag conteudo">Conteúdo</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Solicitação de Estorno</div>
+      <div class="bar-track"><div class="bar-fill" style="width:39.7%;background:var(--ch-orange)"><span>25 tickets</span></div></div>
+      <div class="bar-pct">12.5%</div>
+      <div class="bar-tag edicao">Edição</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Erro no Produto e Troca</div>
+      <div class="bar-track"><div class="bar-fill" style="width:36.5%;background:var(--ch-orange)"><span>23 tickets</span></div></div>
+      <div class="bar-pct">11.5%</div>
+      <div class="bar-tag edicao">Edição</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Alteração de Endereço</div>
+      <div class="bar-track"><div class="bar-fill" style="width:11.1%;background:var(--ch-orange)"><span>7 tickets</span></div></div>
+      <div class="bar-pct">3.5%</div>
+      <div class="bar-tag edicao">Edição</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Solicitação de Cancelamento</div>
+      <div class="bar-track"><div class="bar-fill" style="width:11.1%;background:var(--ch-orange)"><span>7 tickets</span></div></div>
+      <div class="bar-pct">3.5%</div>
+      <div class="bar-tag edicao">Edição</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Outros</div>
+      <div class="bar-track"><div class="bar-fill" style="width:3.0%;background:var(--brand)"><span>1 tickets</span></div></div>
+      <div class="bar-pct">0.5%</div>
+      <div class="bar-tag conteudo">Conteúdo</div>
+    </div>
+  </div>
+  <div class="info-box" style="margin-top:1.5rem">
+    <strong>✓ Oportunidade imediata:</strong> As duas TAGs do topo (<em>Atraso e Rastreio de Pedido</em> e <em>Solicitação de Devolução</em>) somam 56% do volume. Endereçar esses dois fluxos tem o maior impacto imediato no teto de automação.
+  </div>
+</div>
+
+<div id="impacto" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">Impacto Operacional</div>
+    <div class="section-subtitle">O que muda na operação do time com a ClaudIA — ajuste os valores conforme sua realidade</div>
+    <div class="section-rule"></div>
+  </div>
+  <div style="background:var(--brand-light);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;display:flex;flex-wrap:wrap;gap:1.5rem;align-items:center">
+    <div style="font-size:0.875rem;font-weight:600;color:var(--brand-dark);flex:1;min-width:160px">
+      Contexto da operação
+      <span style="display:block;font-size:0.75rem;font-weight:400;color:var(--brand);margin-top:0.2rem">Ajuste para refletir sua realidade</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0.25rem">
+      <div style="font-size:0.7rem;font-weight:600;color:var(--brand);text-transform:uppercase;letter-spacing:0.05em">1ª resposta (h)</div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="ctrl-btn" onclick="changeOp('ttr',-1)">−</button>
+        <div class="ctrl-val-op" id="op-ttr">4</div>
+        <button class="ctrl-btn" onclick="changeOp('ttr',+1)">+</button>
+      </div>
+      <div style="font-size:0.68rem;color:var(--brand);opacity:0.7">horas atualmente</div>
+    </div>
+    <div class="op-sep"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0.25rem">
+      <div style="font-size:0.7rem;font-weight:600;color:var(--brand);text-transform:uppercase;letter-spacing:0.05em">Resolução (h)</div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="ctrl-btn" onclick="changeOp('trt',-4)">−</button>
+        <div class="ctrl-val-op" id="op-trt">24</div>
+        <button class="ctrl-btn" onclick="changeOp('trt',+4)">+</button>
+      </div>
+      <div style="font-size:0.68rem;color:var(--brand);opacity:0.7">horas atualmente</div>
+    </div>
+    <div class="op-sep"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0.25rem">
+      <div style="font-size:0.7rem;font-weight:600;color:var(--brand);text-transform:uppercase;letter-spacing:0.05em">CSAT atual (%)</div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="ctrl-btn" onclick="changeOp('csat',-5)">−</button>
+        <div class="ctrl-val-op" id="op-csat">75</div>
+        <button class="ctrl-btn" onclick="changeOp('csat',+5)">+</button>
+      </div>
+      <div style="font-size:0.68rem;color:var(--brand);opacity:0.7">% satisfação hoje</div>
+    </div>
+    <div class="op-sep"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0.25rem">
+      <div style="font-size:0.7rem;font-weight:600;color:var(--brand);text-transform:uppercase;letter-spacing:0.05em">Tickets/mês</div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="ctrl-btn" onclick="changeOp('vol',-200)">−</button>
+        <div class="ctrl-val-op" id="op-vol">2,000</div>
+        <button class="ctrl-btn" onclick="changeOp('vol',+200)">+</button>
+      </div>
+      <div style="font-size:0.68rem;color:var(--brand);opacity:0.7">±200 por clique</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem" id="metricsGrid"></div>
+  <div style="background:var(--white);border:1px solid var(--gray-border);border-radius:14px;padding:1.75rem;margin-bottom:1.5rem">
+    <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--gray);margin-bottom:1.25rem;display:flex;align-items:center;gap:0.5rem">
+      <span style="display:block;width:3px;height:14px;background:var(--brand);border-radius:2px"></span>
+      Capacidade de Escala sem Contratar
+    </div>
+    <div id="scaleGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem"></div>
+  </div>
+  <div style="background:var(--white);border:1px solid var(--gray-border);border-radius:14px;padding:1.75rem;margin-bottom:1.5rem">
+    <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--gray);margin-bottom:1.25rem;display:flex;align-items:center;gap:0.5rem">
+      <span style="display:block;width:3px;height:14px;background:var(--brand);border-radius:2px"></span>
+      O que o time ganha com esse tempo
+    </div>
+    <div id="timeGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem"></div>
+  </div>
+  <div class="info-box">
+    <strong>✓ Perspectiva:</strong> Com 81% dos tickets resolvidos pela ClaudIA no cenário Realista, o time de suporte passa a focar exclusivamente nos <strong id="humanTickets">…</strong> tickets que realmente exigem julgamento humano.
+  </div>
+</div>
+
+<div id="operacao" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">Alinhamento da Operação — Estratégia de Conteúdo</div>
+    <div class="section-subtitle">4 abordagens para criar a base de conhecimento que alimenta a ClaudIA · cada uma com trade-offs diferentes</div>
+    <div class="section-rule"></div>
+  </div>
+  <div class="methods-grid">
+    <div class="method-card">
+      <div class="method-head">Extração de Tickets</div>
+      <div class="method-body">
+        <div class="method-desc">Agrupa padrões de P&amp;R das interações reais a partir de IA Cloud Humans</div>
+        <div class="rating-row"><span class="rating-label">Qualidade</span><span>⭐⭐⭐☆☆</span></div>
+        <div class="rating-row"><span class="rating-label">Tempo</span><span>🕐🕐🕐☆☆</span></div>
+        <div class="rating-row"><span class="rating-label">Esforço time</span><span>👤👤👤☆☆</span></div>
+        <hr class="method-divider">
+        <div class="vant">✓ Vantagem</div>
+        <div class="method-text">Rápida construção e implementação · já temos 33 conteúdos mapeados</div>
+        <div class="risco">⚠ Risco</div>
+        <div class="method-text">Precisa de curadoria · pode ter alucinação</div>
+      </div>
+    </div>
+    <div class="method-card">
+      <div class="method-head">Central de Ajuda</div>
+      <div class="method-body">
+        <div class="method-desc">Scraping da FAQ existente do cliente (se houver)</div>
+        <div class="rating-row"><span class="rating-label">Qualidade</span><span>⭐⭐☆☆☆</span></div>
+        <div class="rating-row"><span class="rating-label">Tempo</span><span>🕐☆☆☆☆</span></div>
+        <div class="rating-row"><span class="rating-label">Esforço time</span><span>👤☆☆☆☆</span></div>
+        <hr class="method-divider">
+        <div class="vant">✓ Vantagem</div>
+        <div class="method-text">Playground em 1 semana · Atualização automática</div>
+        <div class="risco">⚠ Risco</div>
+        <div class="method-text">Não captura como o cliente pergunta</div>
+      </div>
+    </div>
+    <div class="method-card">
+      <div class="method-head">PDFs / Manuais</div>
+      <div class="method-body">
+        <div class="method-desc">Transformar manuais internos e treinamentos em conteúdo para ClaudIA</div>
+        <div class="rating-row"><span class="rating-label">Qualidade</span><span>⭐⭐⭐⭐☆</span></div>
+        <div class="rating-row"><span class="rating-label">Tempo</span><span>🕐🕐☆☆☆</span></div>
+        <div class="rating-row"><span class="rating-label">Esforço time</span><span>👤👤☆☆☆</span></div>
+        <hr class="method-divider">
+        <div class="vant">✓ Vantagem</div>
+        <div class="method-text">Usa conteúdo já existente · sem retrabalho</div>
+        <div class="risco">⚠ Risco</div>
+        <div class="method-text">Não captura tom do cliente · ajustes do time</div>
+      </div>
+    </div>
+    <div class="method-card" style="border-color:var(--brand);box-shadow:0 4px 16px rgba(0,0,0,0.08)">
+      <div class="method-head" style="background:var(--brand-dark)">Criar Manual ★</div>
+      <div class="method-body">
+        <div class="method-desc">Construir P&amp;R a partir do conhecimento do time de suporte</div>
+        <div class="rating-row"><span class="rating-label">Qualidade</span><span>⭐⭐⭐⭐⭐</span></div>
+        <div class="rating-row"><span class="rating-label">Tempo</span><span>🕐🕐🕐🕐☆</span></div>
+        <div class="rating-row"><span class="rating-label">Esforço time</span><span>👤👤👤👤☆</span></div>
+        <hr class="method-divider">
+        <div class="vant">✓ Vantagem</div>
+        <div class="method-text">Melhor controle sobre tom de voz e respostas</div>
+        <div class="risco">⚠ Risco</div>
+        <div class="method-text">Time-to-value mais demorado</div>
+      </div>
+    </div>
+  </div>
+  <div class="info-box">
+    <strong>✓ Recomendação para BAW Clothing:</strong> Combinar <strong>Extração de Tickets</strong> para quick wins (os 33 conteúdos já gerados cobrem parte relevante do volume N1) com <strong>Criação Manual</strong> para garantir qualidade nos fluxos críticos de Edição.
+  </div>
+  <div class="demo-cta">
+    <h3>Próximo passo: Demo ao vivo</h3>
+    <p>Apresentamos a ClaudIA funcionando com casos reais do suporte BAW Clothing.<br>A TAG top-1 (32% dos tickets) já é coberta pela base — você vê em ação antes de decidir.</p>
+    <button class="demo-btn">Agendar demonstração →</button>
+  </div>
+</div>
+
+<div id="auditoria" class="tab-content">
+  <div class="section-header">
+    <div class="section-title">Amostras de Auditoria</div>
+    <div class="section-subtitle">8 tickets reais auditados · base de conversas BAW Clothing</div>
+    <div class="section-rule"></div>
+  </div>
+  <div class="audit-filter-bar" id="auditFilterBar">
+    <span class="filter-label">Filtrar:</span>
+    <button class="filter-btn active" data-filter="all" onclick="filterAudit('all',this)">Todos</button>
+    <div class="filter-sep"></div>
+    <button class="filter-btn cont" data-filter="classif-conteudo" onclick="filterAudit('classif-conteudo',this)">🟢 Conteúdo</button>
+    <button class="filter-btn edicao" data-filter="classif-edicao" onclick="filterAudit('classif-edicao',this)">🟠 Edição</button>
+    <button class="filter-btn viz" data-filter="classif-visualizacao" onclick="filterAudit('classif-visualizacao',this)">🔵 Visualização</button>
+    <span class="audit-count" id="auditCount">8 de 8 exemplos</span>
+  </div>
+  <div class="audit-grid">
+    <div class="ticket-card" data-classif="visualizacao" data-tag="atraso_e_rastreio_de_pedido">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Atraso e Rastreio de Pedido</span>
+        <span class="ticket-badge visualizacao">🔵 Visualização</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row ">
+            <div>
+              <div class="msg-bubble client">Boa tarde! Meu pedido 2596093 foi faturado há 10 dias úteis mas ainda não chegou. Consigo o código de rastreio e uma posição sobre onde está?</div>
+              <div class="msg-who" style="">Cliente</div>
+            </div>
+          </div>
+          <div class="msg-row right">
+            <div>
+              <div class="msg-bubble agent">Felipe: Deixa eu verificar aqui. Seu pedido 2596093 foi postado via Total Express. Segue o código de rastreio: AD354330520BR. No último update consta como &quot;em trânsito&quot; desde ontem. Prazo restante de entrega: até 3 dias úteis. Se não chegar até sexta, me avisa que abro uma investigação com a transportadora.</div>
+              <div class="msg-who" style="text-align:right">Suporte BAW Clothing</div>
+            </div>
+          </div>
+        </div>
+        <div class="ticket-why"><strong>Por que Visualização?</strong> O agente consultou informações no sistema sem alterar nada. Requer integração de leitura via API — relativamente simples de automatizar.</div>
+      </div>
+    </div>
+    <div class="ticket-card" data-classif="conteudo" data-tag="solicitacao_de_devolucao">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Solicitação de Devolução</span>
+        <span class="ticket-badge conteudo">🟢 Conteúdo</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row ">
+            <div>
+              <div class="msg-bubble client">Boa tarde, chegou meu pedido mas quero devolver ou trocar uma das camisetas. Como faço?</div>
+              <div class="msg-who" style="">Cliente</div>
+            </div>
+          </div>
+          <div class="msg-row right">
+            <div>
+              <div class="msg-bubble agent">Bernardo: Claro! Você tem 7 dias a partir do recebimento para iniciar a devolução. Acesse https://afterclick.platform.ajsy.com.br/trocas-e-devolucoes/login?branch=baw, identifique-se com o e-mail da compra, selecione a peça e escolha entre crédito ou reembolso. Em até 24h você recebe o código de postagem por e-mail (vá…</div>
+              <div class="msg-who" style="text-align:right">Suporte BAW Clothing</div>
+            </div>
+          </div>
+        </div>
+        <div class="ticket-why"><strong>Por que Conteúdo?</strong> A resposta é direta da base de conhecimento — procedimento, instrução ou orientação. Não exige acesso ao sistema. A ClaudIA resolve 100% com FAQ bem estruturado.</div>
+      </div>
+    </div>
+    <div class="ticket-card" data-classif="conteudo" data-tag="duvidas_gerais">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Dúvidas Gerais</span>
+        <span class="ticket-badge conteudo">🟢 Conteúdo</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row ">
+            <div>
+              <div class="msg-bubble client">Tenho um vale-crédito de um pedido anterior. Como faço para usar ele em uma nova compra?</div>
+              <div class="msg-who" style="">Cliente</div>
+            </div>
+          </div>
+          <div class="msg-row right">
+            <div>
+              <div class="msg-bubble agent">Bernardo: O vale aparece automaticamente no checkout. Adicione os produtos ao carrinho, vá para o pagamento, e escolha a opção &quot;Conta Corrente&quot; — o valor disponível vai aparecer listado. Clique em &quot;Sim&quot; para aplicar. O vale vale por 1 ano e pode ser usado em qualquer compra (se o pedido for maior, paga a diferença em o…</div>
+              <div class="msg-who" style="text-align:right">Suporte BAW Clothing</div>
+            </div>
+          </div>
+        </div>
+        <div class="ticket-why"><strong>Por que Conteúdo?</strong> A resposta é direta da base de conhecimento — procedimento, instrução ou orientação. Não exige acesso ao sistema. A ClaudIA resolve 100% com FAQ bem estruturado.</div>
+      </div>
+    </div>
+    <div class="ticket-card" data-classif="edicao" data-tag="solicitacao_de_estorno">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Solicitação de Estorno</span>
+        <span class="ticket-badge edicao">🟠 Edição</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row ">
+            <div>
+              <div class="msg-bubble client">A devolução do meu pedido já foi recebida há mais de 7 dias úteis, mas ainda não recebi o estorno no cartão. Tem uma previsão?</div>
+              <div class="msg-who" style="">Cliente</div>
+            </div>
+          </div>
+          <div class="msg-row right">
+            <div>
+              <div class="msg-bubble agent">Felipe: Já solicitei o estorno do valor pago. O prazo para o banco processar é de até 5-7 dias úteis, mas geralmente é realizado antes. Ele aparece na sua próxima fatura ou na subsequente. Assim que processado posso te enviar o comprovante se precisar.</div>
+              <div class="msg-who" style="text-align:right">Suporte BAW Clothing</div>
+            </div>
+          </div>
+        </div>
+        <div class="ticket-why"><strong>Por que Edição?</strong> O agente precisou executar uma alteração no sistema (cadastro, transferência, configuração). Requer integração de escrita via API para a ClaudIA automatizar.</div>
+      </div>
+    </div>
+    <div class="ticket-card" data-classif="edicao" data-tag="erro_no_produto_e_troca">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Erro no Produto e Troca</span>
+        <span class="ticket-badge edicao">🟠 Edição</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row ">
+            <div>
+              <div class="msg-bubble client">Recebi meu pedido mas veio faltando uma das peças que comprei. Comprei duas camisetas mas só chegou uma. Como resolver?</div>
+              <div class="msg-who" style="">Cliente</div>
+            </div>
+          </div>
+          <div class="msg-row right">
+            <div>
+              <div class="msg-bubble agent">Wagner: Sentimos muito pelo ocorrido. Me envia uma foto do produto recebido e da etiqueta da embalagem para conferirmos. Tenho três opções pra te oferecer: (1) enviar a peça faltante se estiver em estoque, (2) gerar vale-crédito no valor do item, ou (3) estorno do valor da peça faltante em 5-7 dias úteis. Qual prefere?</div>
+              <div class="msg-who" style="text-align:right">Suporte BAW Clothing</div>
+            </div>
+          </div>
+        </div>
+        <div class="ticket-why"><strong>Por que Edição?</strong> O agente precisou executar uma alteração no sistema (cadastro, transferência, configuração). Requer integração de escrita via API para a ClaudIA automatizar.</div>
+      </div>
+    </div>
+    <div class="ticket-card" data-classif="edicao" data-tag="alteracao_de_endereco">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Alteração de Endereço</span>
+        <span class="ticket-badge edicao">🟠 Edição</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row ">
+            <div>
+              <div class="msg-bubble client">Fiz um pedido mas errei o endereço de entrega. Consigo alterar pra um outro endereço?</div>
+              <div class="msg-who" style="">Cliente</div>
+            </div>
+          </div>
+          <div class="msg-row right">
+            <div>
+              <div class="msg-bubble agent">Felipe: Por trava de segurança não conseguimos alterar endereço após finalização do pedido. Duas alternativas: (1) se ainda não foi faturado, cancelo e você refaz a compra com o endereço correto; (2) se já foi enviado, o destinatário pode recusar e, após o retorno ao CD, faremos o reenvio ao endereço correto. Me inform…</div>
+              <div class="msg-who" style="text-align:right">Suporte BAW Clothing</div>
+            </div>
+          </div>
+        </div>
+        <div class="ticket-why"><strong>Por que Edição?</strong> O agente precisou executar uma alteração no sistema (cadastro, transferência, configuração). Requer integração de escrita via API para a ClaudIA automatizar.</div>
+      </div>
+    </div>
+    <div class="ticket-card" data-classif="edicao" data-tag="solicitacao_de_cancelamento">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Solicitação de Cancelamento</span>
+        <span class="ticket-badge edicao">🟠 Edição</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row ">
+            <div>
+              <div class="msg-bubble client">Fiz um pedido hoje mas preciso cancelar — comprei errado. O pedido é o 2667042.</div>
+              <div class="msg-who" style="">Cliente</div>
+            </div>
+          </div>
+          <div class="msg-row right">
+            <div>
+              <div class="msg-bubble agent">Bernardo: Verifiquei e seu pedido 2667042 ainda não foi faturado. Já repassei pro time do CD para cancelar — prazo de 3-8 dias úteis para confirmar. Assim que confirmarem, solicito o estorno do valor pago (5-7 dias úteis no cartão). Total estimado até você ver o estorno: 10-15 dias úteis.</div>
+              <div class="msg-who" style="text-align:right">Suporte BAW Clothing</div>
+            </div>
+          </div>
+        </div>
+        <div class="ticket-why"><strong>Por que Edição?</strong> O agente precisou executar uma alteração no sistema (cadastro, transferência, configuração). Requer integração de escrita via API para a ClaudIA automatizar.</div>
+      </div>
+    </div>
+    <div class="ticket-card" data-classif="conteudo" data-tag="outros">
+      <div class="ticket-head">
+        <span class="ticket-tag-label">Outros</span>
+        <span class="ticket-badge conteudo">🟢 Conteúdo</span>
+      </div>
+      <div class="ticket-body">
+        <div class="ticket-chat">
+          <div class="msg-row ">
+            <div>
+              <div class="msg-bubble client">Olá, tudo bem? Gostaria de falar com um atendente.</div>
+              <div class="msg-who" style="">Cliente</div>
+            </div>
+          </div>
+          <div class="msg-row right">
+            <div>
+              <div class="msg-bubble agent">Bernardo: Olá! Para conseguir te ajudar, me informa por gentileza: nome completo, CPF, e-mail e uma breve descrição da sua dúvida ou solicitação.</div>
+              <div class="msg-who" style="text-align:right">Suporte BAW Clothing</div>
+            </div>
+          </div>
+        </div>
+        <div class="ticket-why"><strong>Por que Conteúdo?</strong> A resposta é direta da base de conhecimento — procedimento, instrução ou orientação. Não exige acesso ao sistema. A ClaudIA resolve 100% com FAQ bem estruturado.</div>
+      </div>
+    </div>
+  </div>
+  <div class="info-box" style="margin-top:1.5rem">
+    <strong>✓ Padrão observado:</strong> Os tickets de Conteúdo são respondidos com orientação direta e poderiam ser 100% automatizados com FAQ. Os de Edição sempre envolvem uma operação no sistema e dependem de integração de escrita. Os de Visualização são consultas — integração read-only resolve.
+  </div>
+</div>
+</main>
+<script>
+const TETOS = {
+  Conservador: { c:1.00, e:0.50, v:0.60 },
+  Realista:    { c:1.00, e:0.65, v:0.75 },
+  Otimista:    { c:1.00, e:0.85, v:0.85 },
+};
+const TETO_POND = { Conservador:72, Realista:81, Otimista:91 };
+const IA_REALISTA = TETO_POND.Realista / 100;
+let op = { ttr:4, trt:24, csat:75, vol:2000 };
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'impacto') renderImpact();
+}
+function setHeroScenario(name) {
+  document.querySelectorAll('.sc-sel-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sel-'+name).classList.add('active');
+  const t = TETOS[name];
+  document.getElementById('hero-teto').textContent     = TETO_POND[name] + '%';
+  document.getElementById('hero-teto-sub').textContent = 'Cenário ' + name;
+  document.getElementById('hero-teto-c').textContent   = 'teto ' + Math.round(t.c*100) + '%';
+  document.getElementById('hero-teto-e').textContent   = 'teto ' + Math.round(t.e*100) + '%';
+  document.getElementById('hero-teto-v').textContent   = 'teto ' + Math.round(t.v*100) + '%';
+}
+function fmt(n) { return n.toLocaleString('pt-BR'); }
+function changeOp(key, d) {
+  const limits = { ttr:[1,48], trt:[4,168], csat:[10,100], vol:[200,100000] };
+  op[key] = Math.max(limits[key][0], Math.min(limits[key][1], op[key]+d));
+  renderImpact();
+}
+function renderImpact() {
+  const iaVol  = Math.round(op.vol * IA_REALISTA);
+  const human  = op.vol - iaVol;
+  const trtIA  = Math.round(op.trt * 0.35);
+  const csatIA = Math.min(98, Math.round(op.csat * 1.18));
+  const pctFree= Math.round((iaVol / op.vol) * 100);
+  document.getElementById('op-ttr').textContent  = op.ttr;
+  document.getElementById('op-trt').textContent  = op.trt;
+  document.getElementById('op-csat').textContent = op.csat;
+  document.getElementById('op-vol').textContent  = fmt(op.vol);
+  if (document.getElementById('humanTickets'))
+    document.getElementById('humanTickets').textContent = fmt(human);
+  document.getElementById('metricsGrid').innerHTML = `
+    <div class="impact-card highlight">
+      <div class="impact-label">⚡ Tempo de 1ª Resposta</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">${op.ttr}h</div><div class="impact-sub">Hoje</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">&lt;5min</div><div class="impact-sub">Com ClaudIA</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">↓ ${Math.round(op.ttr*60/5)}x mais rápido</span></div>
+    </div>
+    <div class="impact-card">
+      <div class="impact-label">🕐 Tempo de Resolução</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">${op.trt}h</div><div class="impact-sub">Hoje (média)</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">${trtIA}h</div><div class="impact-sub">Tickets automatizados</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">↓ 65% mais rápido</span></div>
+    </div>
+    <div class="impact-card">
+      <div class="impact-label">😊 CSAT Estimado</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">${op.csat}%</div><div class="impact-sub">Hoje</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">${csatIA}%</div><div class="impact-sub">Projeção com ClaudIA</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">↑ +${csatIA - op.csat}pp de satisfação</span></div>
+    </div>
+    <div class="impact-card highlight">
+      <div class="impact-label">🤖 Tickets Resolvidos pela ClaudIA</div>
+      <div class="impact-compare">
+        <div class="impact-before"><div class="impact-val before">0</div><div class="impact-sub">Hoje</div></div>
+        <div class="impact-arrow">→</div>
+        <div class="impact-after"><div class="impact-val after">${fmt(iaVol)}</div><div class="impact-sub">Por mês</div></div>
+      </div>
+      <div style="text-align:center"><span class="impact-delta">${pctFree}% do volume total</span></div>
+    </div>`;
+  const volX15 = Math.round(op.vol * 1.5);
+  const volX2  = op.vol * 2;
+  const volX3  = op.vol * 3;
+  document.getElementById('scaleGrid').innerHTML = `
+    <div class="scale-card">
+      <div class="scale-val">+50%</div>
+      <div class="scale-label">${fmt(volX15)} tickets/mês<br>sem novo headcount</div>
+    </div>
+    <div class="scale-card featured">
+      <div class="scale-val">2×</div>
+      <div class="scale-label">${fmt(volX2)} tickets/mês<br>mesma equipe</div>
+    </div>
+    <div class="scale-card">
+      <div class="scale-val">3×</div>
+      <div class="scale-label">${fmt(volX3)} tickets/mês<br>com pequeno reforço</div>
+    </div>`;
+  document.getElementById('timeGrid').innerHTML = `
+    <div class="time-card">
+      <div class="time-icon">⏱️</div>
+      <div class="time-title">${fmt(Math.round(pctFree * op.vol * 0.1))}h liberadas/mês</div>
+      <div class="time-desc">Horas que o time para de gastar em tickets repetitivos e passa a usar em casos complexos.</div>
+    </div>
+    <div class="time-card">
+      <div class="time-icon">🎯</div>
+      <div class="time-title">Foco em casos complexos</div>
+      <div class="time-desc">Os ${fmt(human)} tickets humanos/mês recebem atenção total — operações críticas, inconsistências e casos fora do padrão.</div>
+    </div>
+    <div class="time-card">
+      <div class="time-icon">📈</div>
+      <div class="time-title">Escala sem contratação</div>
+      <div class="time-desc">Crescimento absorvido pela ClaudIA — o time atual suporta múltiplos do volume sem novo headcount.</div>
+    </div>`;
+}
+renderImpact();
+
+function filterAudit(filter, btn) {
+  document.querySelectorAll('#auditFilterBar .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const cards = document.querySelectorAll('.ticket-card');
+  let visible = 0;
+  cards.forEach(card => {
+    let show = false;
+    if (filter === 'all') show = true;
+    else if (filter.startsWith('classif-')) show = card.dataset.classif === filter.replace('classif-','');
+    card.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+  document.getElementById('auditCount').textContent = visible + ' de ' + cards.length + ' exemplos';
+}
+</script>
+</body>
+</html>
